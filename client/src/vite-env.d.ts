@@ -4,6 +4,6 @@ interface ImportMetaEnv {
     readonly VITE_API_URL: string;
 }
 
-interface ImpportMeta {
+interface ImportMeta {
     readonly env: ImportMetaEnv;
 }

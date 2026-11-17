@@ -36,7 +36,7 @@ export interface MyEventsResponse{
     events: EventItem[];
 }
 
-export interface RsvpResonse{
+export interface RsvpResponse{
     attendeeCount: number;
     isRegistered: boolean;
 }
