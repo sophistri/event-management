@@ -1,8 +1,15 @@
+import type { ReactNode } from 'react';
 import PixelIcon from './PixelIcon';
+
+interface PixelWindowProps{
+  title: string;
+  children: ReactNode;
+  className?: string;
+}
 
 // A retro-OS window: title bar with fake min / max / close buttons, then the content.
 // The controls are decoration only, so they are hidden from assistive tech.
-export default function PixelWindow({ title, children, className = '' }) {
+export default function PixelWindow({ title, children, className = '' }: PixelWindowProps) {
   return (
     <section className={`pw ${className}`}>
       <div className="pw-bar">

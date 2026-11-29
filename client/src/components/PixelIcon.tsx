@@ -7,7 +7,7 @@
 // painted in the ink colour, so sprites only need their fill drawn.
 // To add an icon: add a grid below, then <PixelIcon name="yourIcon" />.
 
-const COLORS = {
+const COLORS: Record<string, string> = {
   p: 'var(--pink)',
   y: 'var(--mustard)',
   b: 'var(--blue)',
@@ -17,6 +17,24 @@ const COLORS = {
   o: 'var(--ink)',
   z: 'var(--mustard-soft)',
 };
+
+
+interface PixelIconProps{ 
+  name: IconName;
+  size?: number;
+  outline?: boolean;
+  className?: string;
+  title?: string;
+}
+
+
+export interface Rect{
+  x: number;
+  y: number;
+  fill: string | undefined;
+}
+
+type IconName = keyof typeof ICONS;
 
 const ICONS = {
   heart: [
@@ -89,7 +107,7 @@ const ICONS = {
 
 const NO_OUTLINE = new Set(['sparkle', 'min', 'max', 'close']);
 
-function build(name, outline) {
+function build(name: IconName, outline: boolean) {
   const rows = ICONS[name];
   if (!rows) return null;
   const w = Math.max(...rows.map((r) => r.length));
@@ -97,12 +115,12 @@ function build(name, outline) {
   const W = w + pad * 2;
   const H = rows.length + pad * 2;
 
-  const cell = (x, y) => {
+  const cell = (x: number, y: number) => {
     const ch = rows[y]?.[x];
     return ch && ch !== '.' ? ch : null;
   };
 
-  const rects = [];
+  const rects: Rect[] = [];
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const sx = x - pad;
@@ -119,7 +137,7 @@ function build(name, outline) {
   return { W, H, rects };
 }
 
-export default function PixelIcon({ name, size = 3, outline, className = '', title }) {
+export default function PixelIcon({ name, size = 3, outline, className = '', title }: PixelIconProps) {
   const useOutline = outline ?? !NO_OUTLINE.has(name);
   const icon = build(name, useOutline);
   if (!icon) return null;

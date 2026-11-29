@@ -6,7 +6,7 @@ import PixelWindow from './PixelWindow';
 import '../pages/Events/Events.css';
 
 // The title bar of the content window reads like a filename on a retro desktop.
-function windowTitle(pathname) {
+function windowTitle(pathname: string): string {
   if (pathname === '/') return 'home.exe';
   if (pathname === '/events') return 'events.exe';
   if (pathname === '/events/new') return 'new_event.exe';

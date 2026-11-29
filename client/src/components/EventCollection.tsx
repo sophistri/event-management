@@ -2,18 +2,28 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import EventRow from "./EventRow";
 import PixelIcon from "./PixelIcon";
+import { type EventItem, type MyEventsResponse } from "../types/events";
+import { getErrorMessage } from "../api/errors";
+
+
+interface EventCollectionProps {
+  title: string;
+  load: () => Promise<MyEventsResponse>;
+  emptyText: string;
+  emptyAction: { to: string; label: string; }
+}
 
 // A titled page that loads a set of events and splits them into Upcoming and Past.
 // `load` is an API function that resolves to { events }. Used by both dashboards.
-export default function EventCollection({ title, load, emptyText, emptyAction }) {
-  const [events, setEvents] = useState(null);
+export default function EventCollection({ title, load, emptyText, emptyAction }: EventCollectionProps) {
+  const [events, setEvents] = useState<EventItem[] | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
     load()
       .then((d) => !cancelled && setEvents(d.events))
-      .catch((e) => !cancelled && setError(e.response?.data?.error || "Failed to load events"));
+      .catch((e) => !cancelled && setError(getErrorMessage(e, "Event access REVOKED =(")));
     return () => {
       cancelled = true;
     };
@@ -23,10 +33,10 @@ export default function EventCollection({ title, load, emptyText, emptyAction })
   const now = new Date();
   const upcoming = (events || [])
     .filter((e) => new Date(e.endsAt) >= now)
-    .sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt));
+    .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime() );
   const past = (events || [])
     .filter((e) => new Date(e.endsAt) < now)
-    .sort((a, b) => new Date(b.startsAt) - new Date(a.startsAt));
+    .sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime() );
 
   return (
     <div>

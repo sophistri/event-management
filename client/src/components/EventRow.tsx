@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
 import { dayOfMonth, monthShort, weekdayAndTime } from '../utils/dates';
+import type { EventItem } from '../types/events';
 
 // One row in an events list: date block, title, time and place, category tag.
 // Render inside <ul className="ev-list">.
-export default function EventRow({ event }) {
+export default function EventRow({ event }: {event: EventItem}) {
   const count = event.attendeeCount ?? 0;
   const now = new Date();
   const past = new Date(event.endsAt) < now;
