@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { listEvents } from '../../api/events';
 import EventRow from '../../components/EventRow';
 import PixelIcon from '../../components/PixelIcon';
+import type { EventListResponse } from '../../types/events';
 
 export default function EventsPage() {
-  const [data, setData] = useState({ events: [], page: 1, pages: 0 });
+  const [data, setData] = useState<EventListResponse>({ events: [], total: 0, page: 1, pages: 0 });
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);

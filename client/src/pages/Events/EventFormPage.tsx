@@ -1,15 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { createEvent, getEvent, updateEvent } from '../../api/events';
+import { getErrorMessage } from '../../api/errors';
 
 // <input type="datetime-local"> wants "YYYY-MM-DDTHH:mm" in local time
-const toLocalInput = (iso) => {
+const toLocalInput = (iso: string): string => {
   const d = new Date(iso);
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   return d.toISOString().slice(0, 16);
 };
 
-const empty = {
+interface EventFormState {
+  title: string;
+  description: string;
+  location: string;
+  category: string;
+  startsAt: string;
+  endsAt: string;
+  capacity: string;
+}
+
+const empty: EventFormState = {
   title: '',
   description: '',
   location: '',
@@ -22,7 +33,7 @@ const empty = {
 export default function EventFormPage() {
   const { id } = useParams(); // present when editing
   const navigate = useNavigate();
-  const [form, setForm] = useState(empty);
+  const [form, setForm] = useState<EventFormState>(empty);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -37,15 +48,15 @@ export default function EventFormPage() {
           category: ev.category || 'general',
           startsAt: toLocalInput(ev.startsAt),
           endsAt: toLocalInput(ev.endsAt),
-          capacity: ev.capacity ?? '',
+          capacity: (ev.capacity===null) ? String(ev.capacity) : '',
         })
       )
       .catch((e) => setError(e.response?.data?.error || 'Could not load this event'));
   }, [id]);
 
-  const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
+  const set = (field: keyof EventFormState) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [field]: e.target.value }));
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError('');
     setSaving(true);
@@ -59,7 +70,7 @@ export default function EventFormPage() {
       const saved = id ? await updateEvent(id, payload) : await createEvent(payload);
       navigate(`/events/${saved._id}`);
     } catch (err) {
-      setError(err.response?.data?.error || 'Save failed');
+      setError(getErrorMessage(err, 'Save failed. Better luck next time smh'));
     } finally {
       setSaving(false);
     }

@@ -4,17 +4,20 @@ import { getEvent, deleteEvent, rsvp, cancelRsvp, listAttendees } from '../../ap
 import { useAuth } from '../../hooks/useAuth';
 import { formatRange } from '../../utils/dates';
 import PixelIcon from '../../components/PixelIcon';
+import type { Attendee, EventDetail, RsvpResponse } from '../../types/events';
+import { getErrorMessage } from '../../api/errors';
 
 export default function EventDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [event, setEvent] = useState(null);
-  const [attendees, setAttendees] = useState(null); // only loaded for the organizer
+  const [event, setEvent] = useState<EventDetail | null>(null);
+  const [attendees, setAttendees] = useState<Attendee[] | null>(null); // only loaded for the organizer
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    if (!id) return // since id can be undefined
     getEvent(id)
       .then(setEvent)
       .catch((e) => setError(e.response?.data?.error || 'Failed to load event'));
@@ -25,20 +28,22 @@ export default function EventDetailPage() {
   // The organizer also sees who has registered. Reload whenever the count changes.
   useEffect(() => {
     if (!isOrganizer) return;
+    if (!id) return;
     listAttendees(id)
       .then(setAttendees)
       .catch(() => setAttendees(null));
   }, [isOrganizer, id, event?.attendeeCount]);
 
   // Register or cancel, then update the page from the server's answer.
-  async function changeRegistration(action) {
+  async function changeRegistration(action: (id: string) => Promise<RsvpResponse>) {
+    if (!id) return;
     setBusy(true);
     setError('');
     try {
       const result = await action(id); // { attendeeCount, isRegistered }
-      setEvent((ev) => ({ ...ev, ...result }));
+      setEvent((ev) => ( ev ? { ...ev, ...result } : null));
     } catch (e) {
-      setError(e.response?.data?.error || 'Something went wrong');
+      getErrorMessage(e, 'OH NONONONONONO')
       // The event may have filled up or started in the meantime, so re-sync.
       getEvent(id).then(setEvent).catch(() => {});
     } finally {
@@ -47,12 +52,13 @@ export default function EventDetailPage() {
   }
 
   async function handleDelete() {
+    if (!id) return;
     if (!window.confirm('Delete this event? This also removes everyone\'s registration.')) return;
     try {
       await deleteEvent(id);
       navigate('/events');
     } catch (e) {
-      setError(e.response?.data?.error || 'Delete failed');
+      getErrorMessage(e, 'attempted murder detected and aborted');
     }
   }
 

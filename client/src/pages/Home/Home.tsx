@@ -4,12 +4,13 @@ import { useAuth } from '../../hooks/useAuth';
 import { listEvents } from '../../api/events';
 import EventRow from '../../components/EventRow';
 import PixelIcon from '../../components/PixelIcon';
+import { type EventItem } from '../../types/events';
 
 // Landing page. Rendered inside EventsLayout, so the nav bar is already above it.
 export default function Home() {
   const { user, loading } = useAuth();
-  const [events, setEvents] = useState([]);
-  const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
+  const [events, setEvents] = useState<EventItem[]>([]);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading'); // 'loading' | 'ready' | 'error'
 
   useEffect(() => {
     let cancelled = false;

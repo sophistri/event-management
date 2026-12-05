@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { signup } from '../../api/auth';
 import PixelWindow from '../../components/PixelWindow';
 import PixelIcon from '../../components/PixelIcon';
+import { getErrorMessage } from '../../api/errors';
 
 export default function Signup() {
   const [form, setForm] = useState({ name: '', email: '', username: '', password: '' });
@@ -12,11 +13,11 @@ export default function Signup() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleChange = (e) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError('');
     setSubmitting(true);
@@ -27,7 +28,7 @@ export default function Signup() {
       await login({ identifier: form.email, password: form.password });
       navigate('/');
     } catch (err) {
-      setError(err.response?.data?.error || 'Could not create account');
+      getErrorMessage(err, 'Could not create account');
     } finally {
       setSubmitting(false);
     }

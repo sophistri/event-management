@@ -1,21 +1,23 @@
-import { useState } from 'react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import PixelWindow from '../../components/PixelWindow';
 import PixelIcon from '../../components/PixelIcon';
+import type { LoginCredentials } from '../../types/user';
+import { getErrorMessage } from '../../api/errors';
 
 export default function Login() {
-  const [form, setForm] = useState({ identifier: '', password: '' });
+  const [form, setForm] = useState<LoginCredentials>({ identifier: '', password: '' });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleChange = (e) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError('');
     setSubmitting(true);
@@ -23,7 +25,7 @@ export default function Login() {
       await login(form);
       navigate('/');
     } catch (err) {
-      setError(err.response?.data?.error || 'Invalid credentials');
+      getErrorMessage(err, 'Invalid credentials');
     } finally {
       setSubmitting(false);
     }

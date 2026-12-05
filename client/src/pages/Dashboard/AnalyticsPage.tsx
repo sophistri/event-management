@@ -12,9 +12,10 @@ import {
 } from "recharts";
 import { myAnalytics } from "../../api/events";
 import PixelIcon from "../../components/PixelIcon";
+import type { MyAnalyticsResponse } from "../../types/analytics";
 
 const FONT = "VT323, monospace";
-const tick = (fill) => ({ fill, fontSize: 16, fontFamily: FONT });
+const tick = (fill: string) => ({ fill, fontSize: 16, fontFamily: FONT });
 const tooltipBox = {
   background: "var(--surface)",
   border: "3px solid var(--ink)",
@@ -26,22 +27,23 @@ const tooltipBox = {
 
 // Event names on the bar chart's y-axis. Drawn by hand so they never wrap, even
 // before the pixel font has finished loading (Recharts measures text up front).
-const EventTick = ({ x, y, payload }) => (
+const EventTick = ({ x, y, payload }: {x?: number, y?: number, payload?: {value?: string}}) => 
+  (x == null || y == null || payload == null) ? null : (
   <text x={x - 8} y={y} dy={5} textAnchor="end" fill="var(--ink)" fontFamily={FONT} fontSize={16}>
     {payload.value}
   </text>
 );
 
 // Square data points to match the pixel look
-const SquareDot = ({ cx, cy }) =>
-  cx == null ? null : (
+const SquareDot = ({ cx, cy }: {cx?: number, cy?: number}) =>
+  (cx == null || cy == null) ? null : (
     <rect x={cx - 4} y={cy - 4} width={8} height={8} fill="var(--mustard)" stroke="var(--ink)" strokeWidth={2} />
   );
 
-const pct = (n) => (n == null ? "N/A" : `${Math.round(n * 100)}%`);
+const pct = (n: number | null) => (n == null ? "N/A" : `${Math.round(n * 100)}%`);
 
 // Short label for the x-axis: "2026-09-20" -> "Sep 20"
-const shortDate = (isoDay) =>
+const shortDate = (isoDay: string) =>
   new Date(`${isoDay}T00:00:00Z`).toLocaleDateString(undefined, {
     month: "short",
     day: "numeric",
@@ -49,7 +51,7 @@ const shortDate = (isoDay) =>
   });
 
 export default function AnalyticsPage() {
-  const [data, setData] = useState(null);
+  const [data, setData] = useState<MyAnalyticsResponse | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
