@@ -25,9 +25,6 @@
     "moduleDetection": "force",
     "skipLibCheck": true,
 
-
-    "allowJs": true,
-    "checkJs": false
   },
   "include": ["src", "vite.config.ts"]
 }
